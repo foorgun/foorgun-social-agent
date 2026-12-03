@@ -6,5 +6,13 @@
         "A3-instagram-01.jpg"
       ]
     }
+  },
+  "B3": {
+    "instagram": {
+      "caption": "Wherever someone copies and pastes, something's broken.\n\nNot the person. The process.\n\nFrom the email into the spreadsheet. From the form into the CRM. From the chat into the calendar. Every time, a human is doing the job of a missing connection.\n\nOnce is fine. Every day is a process problem.\n\nWhat did you copy and paste today?",
+      "images": [
+        "B3-instagram-01.jpg"
+      ]
+    }
   }
 }
