@@ -3,12 +3,13 @@
 //   media/<ID>/linkedin-01.jpg       (LinkedIn-Einzelbild)
 //   media/<ID>/linkedin.pdf          (LinkedIn-Carousel als Dokument-Post)
 // Läuft lokal einmalig nach jeder Inhaltsänderung; die Ergebnisse werden committet.
-import { readFileSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = new URL("../", import.meta.url);
 const { posts } = JSON.parse(readFileSync(new URL("content/posts.json", root)));
+const overrides = JSON.parse(readFileSync(new URL("content/overrides/overrides.json", root)));
 
 // Die .dc.html-Dateien sind statisches Markup in einer Editor-Hülle:
 // <helmet> -> <head>, Inhalt von <x-dc> -> <body>, Skripte entfernen.
@@ -61,6 +62,13 @@ try {
         await tab.pdf({ path: fileURLToPath(new URL("linkedin.pdf", dir)), width: `${width}px`, height: `${height}px`, printBackground: true });
       }
       await ctx.close();
+    }
+    // Fertige persönliche Bilder aus content/overrides/ ersetzen die gerenderten.
+    for (const [platform, o] of Object.entries(overrides[post.id] || {})) {
+      for (const [i, image] of (o.images || []).entries()) {
+        const name = `${platform}-${String(i + 1).padStart(2, "0")}.jpg`;
+        copyFileSync(new URL(`content/overrides/${image}`, root), new URL(name, dir));
+      }
     }
     process.stdout.write(`${post.id} `);
   }

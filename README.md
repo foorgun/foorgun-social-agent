@@ -98,3 +98,7 @@ npm run build      # Captions neu einlesen, Bilder und PDFs neu rendern
 ```
 
 und das Ergebnis committen.
+
+**Persönliche Fassungen:** `content/overrides/overrides.json` ersetzt je Post und Plattform
+die Caption und die Bilder. Die fertigen Bilder (1080×1350 JPEG) liegen daneben und
+überstehen `npm run build`. Zurück zur Canvas-Fassung: Eintrag löschen und neu bauen.

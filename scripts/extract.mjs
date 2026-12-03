@@ -73,6 +73,16 @@ for (const [key, note] of Object.entries(canvas.notes)) {
 
 posts.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 
+// Persönliche Fassungen aus content/overrides/ ersetzen die Caption aus dem Canvas.
+const overrides = JSON.parse(readFileSync(new URL("../content/overrides/overrides.json", import.meta.url)));
+for (const [id, byPlatform] of Object.entries(overrides)) {
+  const post = posts.find((p) => p.id === id);
+  for (const [pf, o] of Object.entries(byPlatform)) {
+    if (!post?.[pf]) throw new Error(`Override für ${id}/${pf}: Post oder Plattform gibt es nicht`);
+    if (o.caption) post[pf].caption = o.caption;
+  }
+}
+
 for (const p of posts) {
   for (const pf of p.platforms) {
     if (!p[pf].caption) throw new Error(`${p.id}: Caption für ${pf} fehlt`);
