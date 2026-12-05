@@ -102,3 +102,15 @@ und das Ergebnis committen.
 **Persönliche Fassungen:** `content/overrides/overrides.json` ersetzt je Post und Plattform
 die Caption und die Bilder. Die fertigen Bilder (1080×1350 JPEG) liegen daneben und
 überstehen `npm run build`. Zurück zur Canvas-Fassung: Eintrag löschen und neu bauen.
+
+## Obsidian
+
+`npm run obsidian` schreibt eine Notiz pro Post (mit Datum, Status, Bildern und Captions),
+einen Zeitplan und zwei Canvas-Kalender in einen Obsidian-Ordner:
+
+```bash
+OBSIDIAN_DIR="/Pfad/zum/Vault/foorgun Social" npm run obsidian
+```
+
+Eigene Notizen unter „Meine Notizen“ in einer Post-Notiz bleiben erhalten; andere Seiten
+im Ordner werden nicht angefasst.
