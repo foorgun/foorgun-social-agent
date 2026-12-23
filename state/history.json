@@ -92,5 +92,12 @@
       "url": "https://www.instagram.com/p/DhN7A0cj1bE/"
     }
   ],
-  "linkedin": []
+  "linkedin": [
+    {
+      "id": "A3",
+      "topic": "A",
+      "at": "",
+      "manual": true
+    }
+  ]
 }

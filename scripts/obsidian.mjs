@@ -53,7 +53,7 @@ function nextRunDates(count, platformHistory) {
 const schedule = {}; // schedule[platform][id] = { date, status, url }
 for (const p of ["instagram", "linkedin"]) {
   schedule[p] = {};
-  for (const h of history[p]) schedule[p][h.id] = { date: h.at.slice(0, 10), status: "veröffentlicht", url: h.url || "" };
+  for (const h of history[p]) schedule[p][h.id] = { date: h.at.slice(0, 10), status: "veröffentlicht", url: h.url || "", manual: Boolean(h.manual) };
   const order = simulate(posts, p, history[p]);
   const paused = p === "linkedin" && linkedinPaused;
   const dates = paused ? [] : nextRunDates(order.length, history[p]);
@@ -113,7 +113,7 @@ for (const post of posts) {
   const parts = [fm, "", `# ${post.id} · ${post.title}`, ""];
   const when = [];
   if (ig) when.push(`**Instagram:** ${fmt(ig.date)} · ${ig.status}${ig.url ? ` · [ansehen](${ig.url})` : ""}`);
-  if (li) when.push(`**LinkedIn:** ${li.date ? fmt(li.date) : `Platz ${li.pos} in der Reihenfolge`} · ${li.status}${li.url ? ` · [ansehen](${li.url})` : ""}`);
+  if (li) when.push(`**LinkedIn:** ${li.date ? fmt(li.date) : li.manual ? "manuell gepostet" : `Platz ${li.pos} in der Reihenfolge`} · ${li.status}${li.url ? ` · [ansehen](${li.url})` : ""}`);
   parts.push(when.join("  \n"), "");
   if (personal.length) parts.push(`> [!note] Persönliche Fassung mit Foto auf ${personal.map((x) => x[0].toUpperCase() + x.slice(1)).join(" und ")}`, "");
   const igImgs = post.instagram ? images(post, "instagram") : [];
@@ -142,8 +142,8 @@ for (const f of readdirSync(join(out, "Posts"))) {
 const byId = Object.fromEntries(posts.map((p) => [p.id, p]));
 const rows = (p) =>
   Object.entries(schedule[p])
-    .sort(([, a], [, b]) => (a.date || "9999").localeCompare(b.date || "9999") || (a.pos || 0) - (b.pos || 0))
-    .map(([id, s]) => `| ${s.date ? fmt(s.date) : s.pos} | ${link(byId[id]).replace("|", "\\|")} | ${byId[id].title.replace(/\|/g, "/")} | ${topics[byId[id].topic]} | ${s.status}${overrides[id]?.[p] ? " · 📷" : ""} |`);
+    .sort(([, a], [, b]) => (a.date || "9999").localeCompare(b.date || "9999") || (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || (a.pos || 0) - (b.pos || 0))
+    .map(([id, s]) => `| ${s.date ? fmt(s.date) : s.manual ? "manuell" : s.pos} | ${link(byId[id]).replace("|", "\\|")} | ${byId[id].title.replace(/\|/g, "/")} | ${topics[byId[id].topic]} | ${s.status}${overrides[id]?.[p] ? " · 📷" : ""} |`);
 writeFileSync(
   join(out, "Zeitplan.md"),
   [
@@ -184,7 +184,7 @@ function card(nodes, post, platform, x, y) {
   const img = platform === "instagram" ? images(post, "instagram")[0] : cover(post);
   const color = overrides[post.id]?.[platform] ? "6" : COLOR[s.status];
   if (img) nodes.push({ id: id(), type: "file", file: inVault(img), x, y, width: CARD_W, height: IMG_H, ...(color && { color }) });
-  const when = s.date ? `**${fmt(s.date)}**` : `**Nr. ${s.pos}**`;
+  const when = s.date ? `**${fmt(s.date)}**` : s.manual ? "**Manuell**" : `**Nr. ${s.pos}**`;
   nodes.push({
     id: id(), type: "text", x, y: y + IMG_H + 6, width: CARD_W, height: LABEL_H, ...(color && { color }),
     text: `${when} · ${s.status}${overrides[post.id]?.[platform] ? " · 📷" : ""}\n${link(post)} ${post.title}`,
