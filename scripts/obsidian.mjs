@@ -21,7 +21,9 @@ if (!out) {
   process.exit(1);
 }
 
-// Pfade im Canvas sind relativ zum Vault (dem Ordner mit .obsidian/)
+// Pfade im Canvas müssen ab dem Vault gelten. Vault ist der nächste Ordner mit .obsidian/:
+// der Zielordner selbst, wenn er als eigener Vault geöffnet ist, sonst ein übergeordneter.
+// Links in Notizen kommen ohne Vault-Pfad aus und funktionieren in beiden Fällen.
 let vault = out;
 while (!existsSync(join(vault, ".obsidian")) && dirname(vault) !== vault) vault = dirname(vault);
 if (!existsSync(join(vault, ".obsidian"))) vault = out;
@@ -80,7 +82,10 @@ const images = (post, p) => {
   const dir = join(root, "media", post.id);
   return readdirSync(dir).filter((f) => f.startsWith(p) && f.endsWith(".jpg")).sort().map((f) => `Medien/${post.id}/${f}`);
 };
-const cover = (post) => images(post, "instagram")[0] || images(post, "linkedin")[0] || null;
+// Vorschau im Canvas: erstes Bild, sonst das PDF (reine LinkedIn-Carousels haben keine Einzelbilder)
+const cover = (post) =>
+  images(post, "instagram")[0] || images(post, "linkedin")[0] ||
+  (existsSync(join(root, "media", post.id, "linkedin.pdf")) ? `Medien/${post.id}/linkedin.pdf` : null);
 
 const KEEP = "## Meine Notizen";
 for (const post of posts) {
@@ -113,12 +118,12 @@ for (const post of posts) {
   if (personal.length) parts.push(`> [!note] Persönliche Fassung mit Foto auf ${personal.map((x) => x[0].toUpperCase() + x.slice(1)).join(" und ")}`, "");
   const igImgs = post.instagram ? images(post, "instagram") : [];
   const liImgs = post.linkedin ? images(post, "linkedin") : [];
-  if (igImgs.length) parts.push("## Bilder", "", ...igImgs.map((f) => `![[${inVault(f)}|300]]`), "");
+  if (igImgs.length) parts.push("## Bilder", "", ...igImgs.map((f) => `![[${f}|300]]`), "");
   if (post.instagram) parts.push("## Instagram-Caption", "", "```text", [post.instagram.caption, post.hashtags.join(" ")].join("\n\n"), "```", "");
   if (post.linkedin) {
     parts.push("## LinkedIn-Caption", "");
-    if (post.format === "carousel") parts.push(`Dokument: [[${inVault(`Medien/${post.id}/linkedin.pdf`)}|linkedin.pdf]]`, "");
-    else if (liImgs.length) parts.push(`![[${inVault(liImgs[0])}|300]]`, "");
+    if (post.format === "carousel") parts.push(`Dokument: [[Medien/${post.id}/linkedin.pdf|linkedin.pdf]]`, "");
+    else if (liImgs.length) parts.push(`![[${liImgs[0]}|300]]`, "");
     parts.push("```text", [post.linkedin.caption, post.hashtags.join(" ")].join("\n\n"), "```", "");
   }
   parts.push(KEEP, "", mine.trimEnd(), "");
